@@ -352,7 +352,7 @@ def compose(spec: dict, work: Path, narration: Path | None, narr_delay: float) -
                 img = f'<img src="{dst}">'
             # 価格は入れない方針（2026-09-22）。spec に price があるときだけ出す
             price_html = f'<div class="price">{esc(e["price"])}</div>' if e.get("price") else ''
-            inner = (f'<div class="endcard"><h1>{esc(e.get("title"))}</h1>'
+            inner = (f'<div class="endcard"><h1>{esc(e.get("title")).replace(chr(10), "<br>")}</h1>'
                      f'<div class="sub">{esc(e.get("sub"))}</div>'
                      f'{price_html}'
 
