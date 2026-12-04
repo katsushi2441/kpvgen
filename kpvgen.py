@@ -258,6 +258,23 @@ ENDCARD_CSS = """
 .endcard img { width:150px; margin-top:30px; }
 """
 
+# 縦長（YouTube ショート 1080x1920）のときだけ足す（2026-12-04）。横長向けの大きさのままだとスマホで文字が小さく、
+# 下のほうはショートの操作ボタン・説明文に隠れるので、テロップを左右いっぱい・下を空けて置き、終わりの画面の文字を大きくする。
+PORTRAIT_CSS = """
+.telop { left:40px; right:40px; bottom:300px; }
+.telop b { font-size:56px; line-height:1.35; }
+.telop span { font-size:30px; }
+.telop.hero { left:40px; right:40px; bottom:330px; }
+.telop.hero b { font-size:74px; }
+.telop.hero span { font-size:34px; }
+.endcard { padding:0 56px; }
+.endcard h1 { font-size:92px; line-height:1.25; }
+.endcard .sub { font-size:40px; margin-top:22px; }
+.endcard .url, .endcard .url2 { font-size:34px; }
+.endcard .credit { font-size:26px; }
+.endcard img { width:240px; }
+"""
+
 
 def esc(t: str) -> str:
     import html as _h
@@ -410,7 +427,7 @@ html,body {{ width:{W}px; height:{H}px; overflow:hidden; background:#fffefb;
   filter:blur(26px) brightness(0.92); transform:scale(1.12); }}
 .clipfg {{ position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%);
   height:100%; object-fit:contain; }}
-{TELOP_CSS}{STATS_CSS}{ENDCARD_CSS}
+{TELOP_CSS}{STATS_CSS}{ENDCARD_CSS}{PORTRAIT_CSS if H > W else ""}
 </style></head>
 <body>
 <div id="composition" data-composition-id="main" data-start="0"
