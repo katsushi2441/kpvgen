@@ -463,9 +463,12 @@ window.__timelines["main"] = tl;
 # ── 4. render ──────────────────────────────────────────────
 
 def render(proj: Path, out: Path) -> None:
+    # 並列数（1つにつき Chrome 1つ）。メモリが苦しいときは KPVGEN_RENDER_WORKERS=1 で減らす。未指定なら hyperframes の auto のまま
+    workers = os.environ.get("KPVGEN_RENDER_WORKERS", "").strip()
+    wopt = f' --workers {int(workers)}' if workers.isdigit() and int(workers) > 0 else ''
     cmd = (f'source "{NVM_SH}" 2>/dev/null; nvm use 22 >/dev/null 2>&1; '
-           f'cd "{proj}" && npx --yes hyperframes@{HYPERFRAMES_VERSION} render --output "{out}"')
-    r = run(["bash", "-c", cmd], timeout=900)
+           f'cd "{proj}" && npx --yes hyperframes@{HYPERFRAMES_VERSION} render{wopt} --output "{out}"')
+    r = run(["bash", "-c", cmd], timeout=900 if not wopt else 2700)
     if r.returncode != 0 or not out.exists():
         die(f"render失敗 rc={r.returncode}\n{(r.stdout or '')[-800:]}\n{(r.stderr or '')[-800:]}")
     print(f"  render OK {out} ({out.stat().st_size // 1024}KB)")
