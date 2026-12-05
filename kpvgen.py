@@ -369,7 +369,13 @@ def compose(spec: dict, work: Path, narration: Path | None, narr_delay: float) -
                 img = f'<img src="{dst}">'
             # 価格は入れない方針（2026-09-22）。spec に price があるときだけ出す
             price_html = f'<div class="price">{esc(e["price"])}</div>' if e.get("price") else ''
-            inner = (f'<div class="endcard"><h1>{esc(e.get("title")).replace(chr(10), "<br>")}</h1>'
+            # 縦長は幅が狭い（使える幅 約960px・既定 92px＝全角10字強）。長い行は1行に収まる大きさまで縮める（2026-12-06）
+            h1_style = ""
+            if H > W:
+                wlen = max((sum(1.0 if ord(ch) > 0x2E7F else 0.6 for ch in ln) for ln in str(e.get("title") or "").split("\n")), default=0)
+                if wlen * 92 > 960:
+                    h1_style = f' style="font-size:{max(56, int(960 / wlen))}px"'
+            inner = (f'<div class="endcard"><h1{h1_style}>{esc(e.get("title")).replace(chr(10), "<br>")}</h1>'
                      f'<div class="sub">{esc(e.get("sub"))}</div>'
                      f'{price_html}'
 
